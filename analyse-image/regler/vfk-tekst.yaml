@@ -1,0 +1,76 @@
+# Egne tekstregler for innstillinger som er lettest å finne som tekst, i .cs,
+# .razor og appsettings-filer. Lisens: MIT, som resten av repoet.
+#
+# Kjøres bare på kildetreet, ikke på kode trukket ut av .razor, så samme linje
+# ikke gir to treff.
+rules:
+  - id: vfk-blazor-markupstring-markup
+    languages: [regex]
+    severity: WARNING
+    message: >-
+      MarkupString i markup viser HTML uten koding. Kan verdien komme fra en
+      bruker eller en ekstern kilde, er dette XSS.
+    metadata: {category: security, cwe: "CWE-79", confidence: MEDIUM}
+    paths: {include: ["*.razor", "*.cshtml"]}
+    pattern-regex: '@\(\s*(\(\s*MarkupString\s*\)\s*[^"\s]|new\s+MarkupString\s*\(\s*[^"\s])'
+
+  - id: vfk-aspnet-allow-anonymous
+    languages: [regex]
+    severity: INFO
+    message: >-
+      Side eller endepunkt åpent uten innlogging. Sjekk at det er meningen, og
+      at det ikke viser persondata eller lar noen utføre handlinger.
+    metadata: {category: security, cwe: "CWE-306", confidence: LOW}
+    paths: {include: ["*.cs", "*.razor", "*.cshtml"]}
+    pattern-regex: '\[AllowAnonymous\]|\.AllowAnonymous\(\)'
+
+  - id: vfk-aspnet-token-validation-disabled
+    languages: [regex]
+    severity: ERROR
+    message: >-
+      Validering av token er slått av. Forfalskede eller utløpte token kan da
+      bli godtatt.
+    metadata: {category: security, cwe: "CWE-347", confidence: HIGH}
+    paths: {include: ["*.cs"]}
+    pattern-regex: '\b(ValidateIssuer|ValidateAudience|ValidateLifetime|ValidateIssuerSigningKey|RequireSignedTokens|RequireExpirationTime)\s*=\s*false\b'
+
+  - id: vfk-aspnet-require-https-metadata-false
+    languages: [regex]
+    severity: WARNING
+    message: >-
+      Metadata for OpenID Connect kan hentes over HTTP. Greit bare ved lokal
+      utvikling.
+    metadata: {category: security, cwe: "CWE-319", confidence: MEDIUM}
+    paths: {include: ["*.cs", "appsettings*.json"]}
+    pattern-regex: '"?RequireHttpsMetadata"?\s*[=:]\s*false\b'
+
+  - id: vfk-aspnet-cert-validation-bypass
+    languages: [regex]
+    severity: ERROR
+    message: >-
+      Sjekken av TLS-sertifikater er slått av. Da er mellommannsangrep mulig.
+    metadata: {category: security, cwe: "CWE-295", confidence: HIGH}
+    paths: {include: ["*.cs"]}
+    pattern-regex: 'ServerCertificate(CustomValidationCallback|ValidationCallback)\s*=\s*(\([^)]*\)|\w+)\s*=>\s*true\b|DangerousAcceptAnyServerCertificateValidator'
+
+  - id: vfk-blazor-detailed-errors
+    languages: [regex]
+    severity: WARNING
+    message: >-
+      DetailedErrors sender detaljer om unntak til nettleseren. Slå det bare på
+      i Development.
+    metadata: {category: security, cwe: "CWE-209", confidence: MEDIUM}
+    paths:
+      include: ["*.cs", "appsettings*.json"]
+      exclude: ["appsettings.Development.json"]
+    pattern-regex: '"?DetailedErrors"?\s*[=:]\s*true\b'
+
+  - id: vfk-aspnet-cookie-insecure
+    languages: [regex]
+    severity: WARNING
+    message: >-
+      Cookie uten Secure eller HttpOnly. Cookies for innlogging og sesjon skal
+      være både Secure og HttpOnly.
+    metadata: {category: security, cwe: "CWE-614", confidence: MEDIUM}
+    paths: {include: ["*.cs"]}
+    pattern-regex: 'SecurePolicy\s*=\s*CookieSecurePolicy\.(None|SameAsRequest)\b|\bHttpOnly\s*=\s*(false|HttpOnlyPolicy\.None)\b'

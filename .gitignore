@@ -1,0 +1,17 @@
+# Configuration and keys never belong in git
+appsettings*.json
+# Test files for the scan rules, no real values; the image build needs them
+!analyse-image/regler/test/appsettings*.json
+*.pem
+*.key
+*.pfx
+*.p12
+deploy_key*
+.env
+.env.*
+
+# Report template with organisation branding, added locally before install
+vm/rapportmal.docx
+
+# Python bytecode from local syntax checks
+__pycache__/

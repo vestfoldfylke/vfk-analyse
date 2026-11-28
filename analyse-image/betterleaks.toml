@@ -1,0 +1,42 @@
+# Betterleaks-konfigurasjon for kodegjennomgang.
+# Utvider standardreglene og utelater kataloger som ikke er en del av appen:
+# IDE-artefakter, byggeutdata og nedlastede avhengigheter.
+#
+# Formatet er det samme som gitleaks brukte. Betterleaks gjør [allowlist] om
+# til et «prefilter» som kjøres før reglene, og «betterleaks config check»
+# i bygget stopper hvis fila ikke kan leses.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lokale artefakter, byggeutdata og avhengigheter"
+# vendor/ er bevisst IKKE utelatt: der ligger selvhostede tredjepartsbibliotek
+# som faktisk serveres til brukerne. Betterleaks er rask og gir lite stoy paa
+# minifisert kode, saa den skal dekke dem. Opengrep utelater dem fortsatt —
+# moensterleting i minifisert kode gir mest stoy.
+paths = [
+  '''(^|/)\.vs/''',
+  '''(^|/)\.vscode/''',
+  '''(^|/)\.idea/''',
+  '''(^|/)bin/''',
+  '''(^|/)obj/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)venv/''',
+  '''(^|/)dist/''',
+  '''(^|/)build/''',
+  '''(^|/)target/''',
+  '''(^|/)packages/''',
+  '''(^|/)__pycache__/''',
+  '''(^|/)analyse-ut/''',
+  # git-metadata. Historikken skannes i en egen runde; selve .git-mappa er
+  # komprimerte objekter som bare gir stoy i runden for arbeidskopien.
+  '''(^|/)\.git/''',
+  # Tidligere analyseresultater. De inneholder per definisjon utdrag som ser ut
+  # som hemmeligheter, og ville blitt rapportert om igjen ved hver kjoring.
+  '''(^|/)(gitleaks|betterleaks)(-report)?\.json$''',
+  '''(^|/)(semgrep|opengrep|osv)\.json$''',
+  '''(^|/)trivy\.json$''',
+  '''(^|/)skann-(logg|sammendrag)\.txt$''',
+]

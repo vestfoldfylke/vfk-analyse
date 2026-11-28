@@ -1,0 +1,35 @@
+# Trivy-unntak for vfk-analyse:1.0, brukt av status-rapport.sh.
+#
+# Dette er utgangspunktet. installer.sh kopierer fila til
+# /etc/vfk-analyse/trivyignore.yaml første gang, og overskriver den aldri
+# etterpå (som vfk-analyse.conf). Unntakene er en vurdering hver virksomhet
+# gjør selv, og de går ut på dato: endre kopien i /etc, ikke denne.
+#
+# Funnene ligger i verktøyene i skannecontaineren, ikke i koden som vurderes.
+#
+# Vurdering 2026-11-27 (bygg med betterleaks 1.10.1, opengrep 2.1.0,
+# trivy 0.76.2, osv-scanner 2.7.1): tre HIGH-funn med rettelse, alle i
+# bibliotekene betterleaks 1.10.1 er bygget med. Rettelsene finnes i
+# bibliotekene, men ikke i en utgivelse av betterleaks ennå. Lav risiko:
+# skannecontaineren kjører uten nett (--network none), skrivebeskyttet, uten
+# capabilities og med ressursgrenser, og lever bare noen minutter. Betterleaks
+# leser innsendt kode, så ondsinnet input kan i verste fall påvirke den ene
+# containeren og resultatfilene i den jobben.
+#
+# Utløpsdato: etter datoen gir funnene avvik igjen. Sjekk da om det finnes en
+# nyere betterleaks 1.x (github.com/betterleaks/betterleaks/releases),
+# oppdater BETTERLEAKS_VERSION og sjekksummene i Dockerfile, bygg, og fjern
+# det som ikke lenger trengs her.
+vulnerabilities:
+  - id: CVE-2026-63209   # github.com/klauspost/compress 1.18.6, fikset i 1.18.7
+    paths: ["usr/local/bin/betterleaks"]
+    statement: "betterleaks 1.10.1 er nyeste 1.x; skann uten nett, se toppen av fila"
+    expired_at: 2027-02-27
+  - id: CVE-2026-56854   # golang.org/x/crypto 0.53.0, fikset i 0.55.0
+    paths: ["usr/local/bin/betterleaks"]
+    statement: "betterleaks 1.10.1 er nyeste 1.x; skann uten nett, se toppen av fila"
+    expired_at: 2027-02-27
+  - id: CVE-2026-56851   # golang.org/x/text 0.39.0, fikset i 0.41.0
+    paths: ["usr/local/bin/betterleaks"]
+    statement: "betterleaks 1.10.1 er nyeste 1.x; skann uten nett, se toppen av fila"
+    expired_at: 2027-02-27

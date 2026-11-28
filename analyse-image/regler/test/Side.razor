@@ -1,0 +1,27 @@
+@page "/side"
+@* ruleid: vfk-aspnet-allow-anonymous *@
+@attribute [AllowAnonymous]
+@inject IJSRuntime JS
+
+@* ruleid: vfk-blazor-markupstring-markup *@
+<div>@((MarkupString)Html)</div>
+@* ok: vfk-blazor-markupstring-markup *@
+<div>@((MarkupString)"<br/>")</div>
+@* ruleid: vfk-blazor-markupstring-markup *@
+<p>@(new MarkupString(Html))</p>
+
+@code {
+    [Parameter] public string Html { get; set; } = "";
+    @inject NavigationManager Nav
+
+    private async Task Run(string code)
+    {
+        var s = $"{(code.Length > 0 ? "a" : "b")} {{ ikke blokk }}";
+        // ruleid: vfk-blazor-js-eval
+        await JS.InvokeVoidAsync("eval", code);
+        // ruleid: vfk-blazor-markupstring
+        var m = (MarkupString)code;
+    }
+}
+
+<p>Etter blokken</p>

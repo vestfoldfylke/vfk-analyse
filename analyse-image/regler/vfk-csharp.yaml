@@ -1,0 +1,70 @@
+# Egne regler for ASP.NET Core og Blazor, i tillegg til det offentlige
+# regelsettet. Lisens: MIT, som resten av repoet.
+#
+# Språk csharp: reglene kjøres også på @code-blokkene som razor-til-cs.py
+# trekker ut av .razor-filer. Hver regel har testtilfeller i test/, og bygget
+# stopper hvis de ikke gir forventet resultat (se sjekk-regler.py).
+rules:
+  - id: vfk-blazor-markupstring
+    languages: [csharp]
+    severity: WARNING
+    message: >-
+      MarkupString viser HTML uten koding. Kan verdien komme fra en bruker
+      eller en ekstern kilde, er dette XSS. Bruk vanlig @verdi, eller rens
+      HTML-en med en sanitizer først.
+    metadata: {category: security, cwe: "CWE-79", confidence: MEDIUM}
+    patterns:
+      - pattern-either:
+          - pattern: (MarkupString)$X
+          - pattern: new MarkupString($X)
+      - pattern-not: (MarkupString)"..."
+      - pattern-not: new MarkupString("...")
+
+  - id: vfk-blazor-js-eval
+    languages: [csharp]
+    severity: ERROR
+    message: >-
+      JS-interop kaller eval. Kode bygget av data kjøres da i nettleseren. Kall
+      en navngitt JavaScript-funksjon i stedet.
+    metadata: {category: security, cwe: "CWE-95", confidence: HIGH}
+    pattern-either:
+      - pattern: $JS.InvokeAsync<$T>("eval", ...)
+      - pattern: $JS.InvokeVoidAsync("eval", ...)
+
+  - id: vfk-aspnet-disable-antiforgery
+    languages: [csharp]
+    severity: WARNING
+    message: >-
+      Antiforgery-beskyttelsen er slått av for endepunktet. Skjemaer og
+      POST-endepunkter med cookie-innlogging er da åpne for CSRF.
+    metadata: {category: security, cwe: "CWE-352", confidence: HIGH}
+    pattern: $X.DisableAntiforgery()
+
+  - id: vfk-aspnet-cors-any-origin
+    languages: [csharp]
+    severity: WARNING
+    message: >-
+      CORS tillater alle opprinnelser. Oppgi de tillatte opprinnelsene
+      eksplisitt.
+    metadata: {category: security, cwe: "CWE-942", confidence: HIGH}
+    pattern-either:
+      - pattern: $X.AllowAnyOrigin()
+      - pattern: '$X.SetIsOriginAllowed(($O) => true)'
+
+  - id: vfk-efcore-raw-sql
+    languages: [csharp]
+    severity: ERROR
+    message: >-
+      Rå SQL bygget med interpolering eller sammenslåing. Bruk FromSql /
+      ExecuteSql, som gjør interpolerte verdier til parametere, eller
+      eksplisitte parametere.
+    metadata: {category: security, cwe: "CWE-89", confidence: MEDIUM}
+    patterns:
+      - pattern-either:
+          - pattern: $DB.$M($"...", ...)
+          - pattern: $DB.$M("..." + $Y, ...)
+          - pattern: $DB.$M<$T>($"...", ...)
+          - pattern: $DB.$M<$T>("..." + $Y, ...)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(FromSqlRaw|ExecuteSqlRaw|ExecuteSqlRawAsync|SqlQueryRaw)$
